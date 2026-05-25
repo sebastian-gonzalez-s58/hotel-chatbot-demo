@@ -1,7 +1,9 @@
-import React, { useMemo, useRef, useState, useEffect } from "react";
+﻿import React, { useMemo, useRef, useState, useEffect } from "react";
 import { Send, Hotel, User, Bot, Loader2, RotateCcw } from "lucide-react";
 
-const API_BASE_URL = "https://fluxnova-hotel-assistant-demo.onrender.com";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://fluxnova-hotel-assistant-demo.onrender.com";
+//const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+
 
 function formatTime(date = new Date()) {
   return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -65,7 +67,7 @@ export default function HotelWhatsappDemo() {
     {
       id: crypto.randomUUID(),
       sender: "assistant",
-      text: "Hello. I’m the hotel assistant. You can ask about FAQs, room service, housekeeping, or maintenance.",
+      text: "Hello. I'm the hotel assistant. You can ask about FAQs, room service, housekeeping, or maintenance.",
       time: formatTime(),
     },
   ]);
@@ -171,6 +173,10 @@ export default function HotelWhatsappDemo() {
         "The process advanced, but no outgoing message was returned.";
 
       addMessage("assistant", assistantMessage);
+
+      if (result.completed) {
+        setProcessInstanceId(null);
+      }
     } catch (error) {
       addMessage(
         "system",
@@ -194,7 +200,7 @@ export default function HotelWhatsappDemo() {
       {
         id: crypto.randomUUID(),
         sender: "assistant",
-        text: "Hello. I’m the hotel assistant. You can ask about FAQs, room service, housekeeping, or maintenance.",
+        text: "Hello. I'm the hotel assistant. You can ask about FAQs, room service, housekeeping, or maintenance.",
         time: formatTime(),
       },
     ]);
@@ -241,12 +247,25 @@ export default function HotelWhatsappDemo() {
               </label>
               <div className="flex flex-wrap gap-2">
                 <QuickPrompt onClick={handleSend}>What time is checkout?</QuickPrompt>
-                <QuickPrompt onClick={handleSend}>I want food</QuickPrompt>
+                <QuickPrompt onClick={handleSend}>I want one burger and two cokes for room 402</QuickPrompt>
                 <QuickPrompt onClick={handleSend}>My AC is broken</QuickPrompt>
                 <QuickPrompt onClick={handleSend}>Can I get towels?</QuickPrompt>
                 <QuickPrompt onClick={handleSend}>I need to speak to the front desk</QuickPrompt>
               </div>
             </div>
+
+            {processInstanceId && (
+              <div>
+                <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-slate-500">
+                  Follow-up replies
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <QuickPrompt onClick={handleSend}>Yes, that is correct</QuickPrompt>
+                  <QuickPrompt onClick={handleSend}>Make it three cokes instead</QuickPrompt>
+                  <QuickPrompt onClick={handleSend}>Cancel the order</QuickPrompt>
+                </div>
+              </div>
+            )}
 
             <button
               onClick={resetDemo}
@@ -321,3 +340,4 @@ export default function HotelWhatsappDemo() {
     </div>
   );
 }
+
